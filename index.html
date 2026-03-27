@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cyber Quiz Pro</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  font-family:Poppins;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#667eea,#764ba2,#ff6a88);
+  background-size:300% 300%;
+  animation:bg 6s infinite;
+}
+@keyframes bg{
+  0%{background-position:0%}
+  50%{background-position:100%}
+  100%{background-position:0%}
+}
+
+.container{
+  width:380px;
+  padding:25px;
+  border-radius:20px;
+  background:rgba(255,255,255,0.15);
+  backdrop-filter:blur(15px);
+  color:white;
+  text-align:center;
+  box-shadow:0 10px 30px rgba(0,0,0,0.3);
+}
+
+input{
+  width:90%;
+  padding:10px;
+  margin:8px 0;
+  border:none;
+  border-radius:10px;
+}
+
+button{
+  padding:10px;
+  margin:6px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  transition:0.3s;
+}
+button:hover{transform:scale(1.05)}
+
+.toggle{
+  background:none;
+  color:white;
+  text-decoration:underline;
+}
+
+.option{
+  display:block;
+  width:100%;
+  background:rgba(255,255,255,0.2);
+  color:white;
+}
+
+.correct{background:green;}
+.wrong{background:red;}
+
+.hidden{display:none}
+
+.progress{
+  height:8px;
+  background:rgba(255,255,255,0.3);
+  border-radius:10px;
+  margin-bottom:10px;
+}
+.bar{
+  height:100%;
+  width:0%;
+  background:#00c6ff;
+  border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>🔐 Cyber Quiz Pro</h2>
+
+<!-- LOGIN -->
+<div id="loginBox">
+  <h3>Login</h3>
+  <input id="loginEmail" placeholder="Email">
+  <input id="loginPass" type="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+  <p>Don't have account?</p>
+  <button class="toggle" onclick="showRegister()">Register</button>
+</div>
+
+<!-- REGISTER -->
+<div id="registerBox" class="hidden">
+  <h3>Register</h3>
+  <input id="regEmail" placeholder="Email">
+  <input id="regPass" type="password" placeholder="Password">
+  <button onclick="register()">Register</button>
+  <p>Already have account?</p>
+  <button class="toggle" onclick="showLogin()">Login</button>
+</div>
+
+<!-- LEVEL -->
+<div id="levelBox" class="hidden">
+  <h3>Select Difficulty</h3>
+  <button onclick="setLevel('easy')">Easy 🟢</button>
+  <button onclick="setLevel('medium')">Medium 🟡</button>
+  <button onclick="setLevel('hard')">Hard 🔴</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="hidden">
+  <div class="progress"><div id="bar" class="bar"></div></div>
+  <p id="timer"></p>
+  <h3 id="question"></h3>
+  <div id="options"></div>
+  <button onclick="nextQ()" id="next" disabled>Next</button>
+</div>
+
+<!-- RESULT -->
+<div id="result" class="hidden">
+  <h2 id="finalScore"></h2>
+  <p id="level"></p>
+  <button onclick="restart()">Restart</button>
+</div>
+
+</div>
+
+<script>
+
+// AUTH
+function register(){
+  if(regEmail.value && regPass.value){
+    localStorage.setItem(regEmail.value, regPass.value);
+    alert("Registered!");
+    showLogin();
+  } else alert("Fill all fields");
+}
+
+function login(){
+  if(localStorage.getItem(loginEmail.value)===loginPass.value){
+    loginBox.classList.add("hidden");
+    levelBox.classList.remove("hidden");
+  } else alert("Invalid login");
+}
+
+function showRegister(){loginBox.classList.add("hidden");registerBox.classList.remove("hidden");}
+function showLogin(){registerBox.classList.add("hidden");loginBox.classList.remove("hidden");}
+
+// QUESTIONS (100+)
+const questions = {
+
+easy: [
+{q:"What is phishing?",o:["Game","Attack","Fishing","Tool"],a:1},
+{q:"OTP should be?",o:["Shared","Secret","Public","Posted"],a:1},
+{q:"Strong password?",o:["123","name","Mix","abc"],a:2},
+{q:"HTTPS means?",o:["Secure","Hack","Virus","Spam"],a:0},
+{q:"Spam email?",o:["Safe","Fake","Trusted","Secure"],a:1},
+{q:"Password length?",o:["4","6","8+","2"],a:2},
+{q:"Clicking unknown links?",o:["Safe","Risky","Good","Fast"],a:1},
+{q:"Public WiFi is?",o:["Always safe","Risky","Fast","Secure"],a:1},
+{q:"Antivirus use?",o:["Gaming","Protection","Spam","Hack"],a:1},
+{q:"Download from?",o:["Trusted","Any","Unknown","Spam"],a:0},
+{q:"Sharing password?",o:["Safe","Unsafe","Normal","Good"],a:1},
+{q:"Update apps?",o:["Ignore","Important","Optional","Slow"],a:1},
+{q:"Login page check?",o:["Ignore","Verify URL","Click fast","Skip"],a:1},
+{q:"Unknown email attachment?",o:["Open","Delete","Check","Forward"],a:2},
+{q:"Password reuse?",o:["Safe","Unsafe","Good","Normal"],a:1},
+{q:"Lock phone?",o:["No need","Important","Optional","Slow"],a:1},
+{q:"Strong password includes?",o:["Name","Mix","123","Date"],a:1},
+{q:"Cyber safety means?",o:["Hack","Protect","Spam","Game"],a:1},
+{q:"Virus spreads?",o:["Files","Air","Water","Food"],a:0},
+{q:"Secure website starts with?",o:["HTTP","HTTPS","FTP","WWW"],a:1}
+],
+
+medium: [
+{q:"Social engineering?",o:["Coding","Manipulation","Game","Virus"],a:1},
+{q:"Firewall does?",o:["Blocks threats","Speeds net","Stores data","Games"],a:0},
+{q:"Antivirus role?",o:["Hack","Protect","Spam","Game"],a:1},
+{q:"Safe browsing?",o:["Click all","Check URL","Ignore","Download"],a:1},
+{q:"Phishing email sign?",o:["Unknown sender","Trusted","Official","Secure"],a:0},
+{q:"Data breach means?",o:["Safe","Leak","Backup","Encrypt"],a:1},
+{q:"Malware is?",o:["Software","Harmful code","Game","Tool"],a:1},
+{q:"Ransomware?",o:["Free","Locks data","Game","Hack"],a:1},
+{q:"VPN use?",o:["Hide IP","Hack","Spam","Game"],a:0},
+{q:"2FA means?",o:["1 step","2 steps","No login","Fast"],a:1},
+{q:"Secure email?",o:["Ignore","Check sender","Open fast","Reply all"],a:1},
+{q:"Password manager?",o:["Store passwords","Hack","Spam","Game"],a:0},
+{q:"Browser update?",o:["Ignore","Important","Slow","Game"],a:1},
+{q:"Pop-ups?",o:["Click","Ignore","Check","Share"],a:2},
+{q:"Public system login?",o:["Safe","Risky","Fast","Secure"],a:1},
+{q:"Backup data?",o:["No","Yes","Sometimes","Ignore"],a:1},
+{q:"USB from unknown?",o:["Use","Ignore","Check","Share"],a:1},
+{q:"Secure network?",o:["Open","Encrypted","Public","Free"],a:1},
+{q:"Phishing target?",o:["Users","Servers","Games","Apps"],a:0},
+{q:"Fake websites?",o:["Safe","Dangerous","Fast","Secure"],a:1}
+],
+
+hard: [
+{q:"SQL Injection?",o:["Attack","Game","Virus","Tool"],a:0},
+{q:"Encryption?",o:["Hide data","Delete","Share","Copy"],a:0},
+{q:"Zero-day attack?",o:["Known bug","Unknown exploit","Game","Firewall"],a:1},
+{q:"Brute force attack?",o:["Guess password","Encrypt","Backup","Share"],a:0},
+{q:"Hashing?",o:["Encrypt","Convert data","Delete","Share"],a:1},
+{q:"XSS attack?",o:["Script attack","Game","Virus","Tool"],a:0},
+{q:"Man-in-middle?",o:["Intercept data","Hack server","Game","Tool"],a:0},
+{q:"DDoS attack?",o:["Overload server","Encrypt","Backup","Share"],a:0},
+{q:"Trojan horse?",o:["Hidden malware","Game","Tool","Safe"],a:0},
+{q:"Rootkit?",o:["Hide malware","Game","Tool","Safe"],a:0},
+{q:"Pharming?",o:["Redirect attack","Game","Tool","Safe"],a:0},
+{q:"Session hijacking?",o:["Steal session","Game","Tool","Safe"],a:0},
+{q:"Cyber forensics?",o:["Investigate crimes","Game","Tool","Safe"],a:0},
+{q:"Digital signature?",o:["Verify data","Game","Tool","Safe"],a:0},
+{q:"SSL?",o:["Secure layer","Game","Tool","Safe"],a:0},
+{q:"Botnet?",o:["Network of bots","Game","Tool","Safe"],a:0},
+{q:"Keylogger?",o:["Record keys","Game","Tool","Safe"],a:0},
+{q:"Privilege escalation?",o:["Gain access","Game","Tool","Safe"],a:0},
+{q:"Exploit?",o:["Use vulnerability","Game","Tool","Safe"],a:0},
+{q:"Cyber attack type?",o:["Many","One","None","Game"],a:0}
+]
+
+};
+
+
+let selectedLevel=[],i=0,score=0,time=10,timer;
+
+function setLevel(level){
+  selectedLevel=questions[level];
+  levelBox.classList.add("hidden");
+  quiz.classList.remove("hidden");
+  selectedLevel.sort(()=>Math.random()-0.5);
+  loadQ();
+}
+
+function loadQ(){
+  let q=selectedLevel[i];
+  question.innerText=q.q;
+
+  options.innerHTML="";
+  q.o.forEach((opt,index)=>{
+    let btn=document.createElement("button");
+    btn.innerText=opt;
+    btn.className="option";
+    btn.onclick=()=>select(index,btn);
+    options.appendChild(btn);
+  });
+
+  next.disabled=true;
+  startTimer();
+  updateBar();
+}
+
+function select(ans,btn){
+  clearInterval(timer);
+  let correct=selectedLevel[i].a;
+
+  document.querySelectorAll(".option").forEach(b=>b.disabled=true);
+
+  if(ans==correct){btn.classList.add("correct");score++;}
+  else{btn.classList.add("wrong");}
+
+  next.disabled=false;
+}
+
+function nextQ(){
+  i++;
+  if(i<selectedLevel.length) loadQ();
+  else showResult();
+}
+
+function startTimer(){
+  time=10;
+  timer=setInterval(()=>{
+    timer.innerText="⏱ "+time;
+    time--;
+    if(time<0){clearInterval(timer);nextQ();}
+  },1000);
+}
+
+function updateBar(){
+  bar.style.width=(i/selectedLevel.length)*100+"%";
+}
+
+function showResult(){
+  quiz.classList.add("hidden");
+  result.classList.remove("hidden");
+
+  let lvl=score<15?"Beginner 😢":score<25?"Intermediate 😐":"Cyber Expert 💪";
+
+  finalScore.innerText=`Score: ${score}/${selectedLevel.length}`;
+  level.innerText=lvl;
+}
+
+function restart(){location.reload();}
+
+</script>
+
+</body>
+</html>
